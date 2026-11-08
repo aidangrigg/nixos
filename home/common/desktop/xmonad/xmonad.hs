@@ -16,6 +16,7 @@ import           XMonad.Layout.Tabbed
 import           XMonad.Layout.MultiToggle
 import           XMonad.Layout.MultiToggle.Instances
 import           XMonad.Layout.SimpleFloat
+import           XMonad.Layout.SimpleDecoration
 import           XMonad.Prompt
 import           XMonad.Prompt.Input
 import           XMonad.Prompt.FuzzyMatch
@@ -42,7 +43,7 @@ import qualified Data.Text.IO as TIO
 
 --  Default programs
 terminal, browser, launcher, emacs :: String
-terminal = "st"
+terminal = "alacritty"
 browser  = "firefox"
 launcher = "dmenu_path | dmenu.sh | ${SHELL:-\"/bin/sh\"}"
 emacs = "emacsclient -c"
@@ -52,7 +53,7 @@ fileBrowser = "nemo"
 fg, fgDim, hl, bg :: String
 fg = "#e0e0e0"
 fgDim = "#4f4f4f"
-hl = "#71958d"
+hl = "#273323"
 bg = "#1a1a1a"
 
 data BrightnessState = BrightnessState { brightness :: Float }
@@ -137,8 +138,9 @@ myConfig = def
     { modMask    = mod4Mask
     , layoutHook = myLayout
     , manageHook = myManageHook
-    , normalBorderColor = "#222222"
-    , focusedBorderColor = "#FFFFFF"
+    , borderWidth = 4
+    , normalBorderColor = bg
+    , focusedBorderColor = hl
     , startupHook = myStartupHook
     , handleEventHook = fixSteamFlicker
     }
@@ -206,23 +208,27 @@ myStartupHook = do
 data TABBED = TABBED deriving (Read, Show, Eq, Typeable)
 
 instance Transformer TABBED Window where
-    transform _ x k = k (tabbedBottom shrinkText tabCfg) (const x)
-      where
-        tabCfg = def { activeColor = fg
-                     , inactiveColor = bg
-                     , activeTextColor = bg
-                     , inactiveTextColor = fg
-                     , activeBorderColor = fg
-                     , inactiveBorderColor = bg
-                     , fontName = "xft:Terminus:size=8"
-                     , decoHeight = 16}
+    transform _ x k = k (noBorders $ windowSpacing 10 $ tabbed shrinkText decoTheme) (const x)
+      where windowSpacing n = spacingRaw False (Border n n n n) True (Border 0 0 0 0) True
+
+decoTheme = def { activeColor = hl
+                , inactiveColor = bg
+                , activeTextColor = fg
+                , inactiveTextColor = fg
+                , activeBorderWidth = 0
+                , inactiveBorderWidth = 0
+                , fontName = "xft:Iosevka:size=8"
+                , decoHeight = 22
+                , decoWidth = 10000 }
+
+windowDecorations = simpleDeco shrinkText decoTheme
 
 myLayout =
   avoidStruts
-  . smartBorders
-  . spacingWithEdge 5
   . mkToggle (single FULL)
   . mkToggle (single TABBED)
+  . windowDecorations
+  . spacingWithEdge 5
   $ named "1/2" (Tall 1 (3/100) (1/2))
   ||| named "2/3" (Tall 1 (3/100) (2/3))
 

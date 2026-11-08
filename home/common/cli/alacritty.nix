@@ -6,15 +6,15 @@
         normal = {
           family = "Iosevka";
         };
-        size = 14;
+        size = 10;
       };
       window.padding = {
-        x = 5;
-        y = 5;
+        x = 10;
+        y = 10;
       };
       colors.primary = {
-        background = "#000000";
-        foreground = "#FFFFFF";
+        background = "#111111";
+        foreground = "#e0e0e0";
       };
     };
   };
