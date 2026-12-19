@@ -4,8 +4,8 @@ let xmobar-fork = pkgs.xmobar.overrideAttrs (old: {
       src = pkgs.fetchFromCodeberg {
         owner = "aidangrigg";
         repo = "xmobar";
-        rev = "59f9743fdc074f6de31367baf5fd76e33c6a8378";
-        hash = "sha256-+CebXT+xlCjsqeBfN9JjiZRXGtOzXpQW+YZ6shBj7rc=";
+        rev = "73d8e12b0cfbc24a9936f35701eead0d44a320b1";
+        hash = "sha256-lKxboO2w3wBAP9BWC/GL86te/b/pctwmAMylWBYV8Ic=";
       };
     });
 in {

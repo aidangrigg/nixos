@@ -1,10 +1,28 @@
 { pkgs, config, ... }: let
   nixDir = "${config.home.homeDirectory}/nix/home/common/emacs";
+
+  rocGrammarPkg = pkgs.tree-sitter.buildGrammar {
+    language = "roc";
+    version = "master";
+    src = pkgs.fetchFromGitHub {
+      owner = "faldor20";
+      repo = "tree-sitter-roc";
+      rev = "dbff3e8d78c7c2defd727188466fc91d4ee61ca8";
+      hash = "sha256-QKH2vCKsMoJ389sPXB6afrV+h6izqmYstRAFpzlWVR4=";
+    };
+    generate = true;
+  };
+
+  rocGrammar = pkgs.runCommand "tree-sitter-grammar-roc" {} ''
+    mkdir -p $out/lib
+    ln -s ${rocGrammarPkg}/parser $out/lib/libtree-sitter-roc.so
+  '';
 in {
   programs.emacs = {
     enable = true;
     extraPackages = epkgs: [
       epkgs.treesit-grammars.with-all-grammars # treesitter
+      rocGrammar                               # roc grammar
 
       (epkgs.trivialBuild {
         pname = "org-timed-alerts";
@@ -26,7 +44,7 @@ in {
       epkgs.org-roam-ui                        # cool ui for larping
       epkgs.org-appear                         # show/hide org formatting characters
 
-      epkgs.ef-themes # themes
+      epkgs.ef-themes                          # themes
 
       epkgs.elfeed                             # rss
       epkgs.olivetti                           # center align buffers
@@ -39,7 +57,7 @@ in {
       epkgs.multiple-cursors                   # what it sounds like
       epkgs.meow                               # modal editing
 
-      epkgs.f # helper for files
+      epkgs.f                                  # helper for files
 
       epkgs.rg                                 # ripgrep
       epkgs.vertico                            # vertical completion
@@ -66,8 +84,9 @@ in {
       epkgs.zig-mode
       epkgs.tuareg
       epkgs.protobuf-mode
-
+      epkgs.roc-ts-mode
       epkgs.d2-mode
+
       epkgs.eat
 
       # clojure stuff

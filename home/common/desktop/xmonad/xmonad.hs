@@ -5,23 +5,25 @@ import           XMonad.Hooks.DynamicLog
 import           XMonad.Hooks.EwmhDesktops
 import           XMonad.Hooks.ManageDocks
 import           XMonad.Hooks.ManageHelpers
+import           XMonad.Hooks.SetWMName
 import           XMonad.Hooks.StatusBar
 import           XMonad.Hooks.StatusBar.PP
-import           XMonad.Hooks.SetWMName
 import           XMonad.Layout.Grid
-import           XMonad.Layout.NoBorders
-import           XMonad.Layout.Renamed
-import           XMonad.Layout.Spacing
-import           XMonad.Layout.Tabbed
+import           XMonad.Layout.LayoutModifier (ModifiedLayout)
 import           XMonad.Layout.MultiToggle
 import           XMonad.Layout.MultiToggle.Instances
-import           XMonad.Layout.SimpleFloat
+import           XMonad.Layout.NoBorders
+import           XMonad.Layout.Renamed
 import           XMonad.Layout.SimpleDecoration
+import           XMonad.Layout.SimpleFloat
+import           XMonad.Layout.Spacing
+import           XMonad.Layout.Tabbed
 import           XMonad.Prompt
-import           XMonad.Prompt.Input
 import           XMonad.Prompt.FuzzyMatch
+import           XMonad.Prompt.Input
 import qualified XMonad.StackSet as W
 import           XMonad.Util.ClickableWorkspaces
+import           XMonad.Util.Dmenu
 import           XMonad.Util.EZConfig
 import qualified XMonad.Util.ExtensibleState as XS
 import           XMonad.Util.Hacks (fixSteamFlicker)
@@ -30,11 +32,10 @@ import qualified XMonad.Util.NamedScratchpad as NSP
 import           XMonad.Util.PureX (toX)
 import           XMonad.Util.Run (spawnPipe, runProcessWithInput)
 import           XMonad.Util.SpawnOnce
-import           XMonad.Util.Dmenu
 
 
-import           Data.List.NonEmpty (toList, NonEmpty)
 import           Data.List (intercalate)
+import           Data.List.NonEmpty (toList, NonEmpty)
 import           Data.Maybe
 import           Text.Printf (printf)
 
@@ -138,7 +139,7 @@ myConfig = def
     { modMask    = mod4Mask
     , layoutHook = myLayout
     , manageHook = myManageHook
-    , borderWidth = 4
+    , borderWidth = 0
     , normalBorderColor = bg
     , focusedBorderColor = hl
     , startupHook = myStartupHook
@@ -155,7 +156,7 @@ myConfig = def
     , ("M-<U>"                  , adjustBrightness 0.05)
     , ("M-<D>"                  , adjustBrightness (-0.05))
     , ("M-S-e"                  , spawn fileBrowser)
-    , ("M-S-f"                  , sendMessage (Toggle FULL) >> sendMessage ToggleStruts)
+    , ("M-S-f"                  , sendMessage (Toggle NBFULL) >> sendMessage ToggleStruts)
     , ("M-f"                    , sendMessage $ Toggle TABBED)
     , ("<XF86AudioRaiseVolume>" , adjustVolume (5))
     , ("<XF86AudioLowerVolume>" , adjustVolume (-5))
@@ -207,8 +208,11 @@ myStartupHook = do
 
 data TABBED = TABBED deriving (Read, Show, Eq, Typeable)
 
+borders :: LayoutClass l a => l a -> ModifiedLayout WithBorder l a
+borders = withBorder 4
+
 instance Transformer TABBED Window where
-    transform _ x k = k (noBorders $ windowSpacing 10 $ tabbed shrinkText decoTheme) (const x)
+    transform _ x k = k (borders $ windowSpacing 10 $ tabbed shrinkText decoTheme) (const x)
       where windowSpacing n = spacingRaw False (Border n n n n) True (Border 0 0 0 0) True
 
 decoTheme = def { activeColor = hl
@@ -225,12 +229,12 @@ windowDecorations = simpleDeco shrinkText decoTheme
 
 myLayout =
   avoidStruts
-  . mkToggle (single FULL)
+  . mkToggle (single NBFULL)
   . mkToggle (single TABBED)
   . windowDecorations
   . spacingWithEdge 5
-  $ named "1/2" (Tall 1 (3/100) (1/2))
-  ||| named "2/3" (Tall 1 (3/100) (2/3))
+  $ borders (named "1/2" (Tall 1 (3/100) (1/2)))
+  ||| borders (named "2/3" (Tall 1 (3/100) (2/3)))
 
 sep = "   "
 
