@@ -74,6 +74,13 @@
             ./hosts/rathian/configuration.nix
           ];
         };
+
+        dodogama = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs outputs;};
+          modules = [
+            ./hosts/dodogama/configuration.nix
+          ];
+        };
       };
 
       homeConfigurations = {
