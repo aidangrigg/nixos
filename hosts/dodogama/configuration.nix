@@ -5,6 +5,8 @@
     ../common/users/aidan
   ];
 
+  nix.settings.trusted-users = [ "root" "aidan" ];
+
   networking = {
     hostName = "dodogama";
     networkmanager = {
@@ -20,7 +22,7 @@
     enable = true;
     settings = {
       PermitRootLogin = "no";
-      PasswordAuthentication = true;
+      PasswordAuthentication = false;
     };
   };
 
